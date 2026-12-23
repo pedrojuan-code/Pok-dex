@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="Explore Pokémon, descubra seus detalhes e monte sua equipe com esta Pokédex interativa.">
+    <title>Pokédex — Explore o mundo Pokémon</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://pokeapi.co">
+    <link rel="preconnect" href="https://raw.githubusercontent.com">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#pokemon-grid">Pular para os Pokémon</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#" aria-label="Pokédex, página inicial">
+          <img src="assets/logo.svg" alt="" width="42" height="42">
+          <span>Poké<span class="brand-accent">dex</span></span>
+        </a>
+        <div class="header-actions">
+          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema escuro" title="Alternar tema">
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>
+          </button>
+          <button class="favorites-toggle" id="favorites-toggle" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path></svg>
+            <span>Favoritos</span><span class="favorite-count" id="favorite-count">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> SEU GUIA DO MUNDO POKÉMON</p>
+          <h1 id="page-title">Encontre seu próximo <span>Pokémon.</span></h1>
+          <p class="hero-description">Explore espécies, descubra habilidades e encontre todos os seus favoritos.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+          <img src="assets/logo.svg" alt="">
+        </div>
+      </section>
+
+      <section class="explorer" aria-label="Busca e filtros">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <label class="sr-only" for="search-input">Buscar por nome ou número</label>
+          <input id="search-input" type="search" placeholder="Buscar por nome ou número..." autocomplete="off">
+          <kbd>Ctrl K</kbd>
+        </div>
+        <div class="filter-row">
+          <label class="select-wrap">
+            <span class="sr-only">Filtrar por tipo</span>
+            <select id="type-filter"><option value="">Todos os tipos</option></select>
+          </label>
+          <label class="select-wrap">
+            <span class="sr-only">Filtrar por geração</span>
+            <select id="generation-filter"><option value="">Todas as gerações</option></select>
+          </label>
+          <label class="select-wrap sort-select">
+            <span class="sr-only">Ordenar Pokémon</span>
+            <select id="sort-filter">
+              <option value="number-asc">Menor número</option>
+              <option value="number-desc">Maior número</option>
+              <option value="name-asc">Nome (A–Z)</option>
+              <option value="name-desc">Nome (Z–A)</option>
+            </select>
+          </label>
+          <button id="clear-filters" class="clear-button" type="button">Limpar filtros</button>
+        </div>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow section-eyebrow">CATÁLOGO</p>
+            <h2 id="results-title">Todos os Pokémon</h2>
+          </div>
+          <p class="result-count" id="result-count" aria-live="polite">Carregando...</p>
+        </div>
+        <div id="error-message" class="error-message" role="alert" hidden>
+          <span>Não foi possível carregar os dados da PokéAPI.</span>
+          <button id="retry-button" type="button">Tentar novamente</button>
+        </div>
+        <div id="pokemon-grid" class="pokemon-grid" aria-live="polite" aria-busy="true"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">⌕</span>
+          <h3>Nenhum Pokémon encontrado</h3>
+          <p>Tente mudar a busca ou limpar os filtros.</p>
+          <button class="primary-button" id="empty-clear" type="button">Limpar filtros</button>
+        </div>
+        <div id="load-status" class="load-status" hidden><span class="spinner"></span> Carregando Pokémon...</div>
+        <button id="load-more" class="load-more" type="button" hidden>Carregar mais Pokémon <span aria-hidden="true">↓</span></button>
+      </section>
+
+      <section class="compare-dock" id="compare-dock" aria-live="polite" hidden>
+        <div>
+          <span class="compare-icon" aria-hidden="true">⇄</span>
+          <div><strong>Comparar Pokémon</strong><p id="compare-label">Selecione dois Pokémon</p></div>
+        </div>
+        <div class="compare-actions">
+          <button class="text-button" id="clear-compare" type="button">Limpar</button>
+          <button class="primary-button" id="compare-button" type="button" disabled>Comparar agora</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Feito para quem ama explorar. <span aria-hidden="true">✦</span></span>
+      <span>Dados fornecidos por <a href="https://pokeapi.co/" target="_blank" rel="noreferrer">PokéAPI</a></span>
+    </footer>
+    <button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
+
+    <dialog id="detail-dialog" class="detail-dialog" aria-label="Detalhes do Pokémon">
+      <div id="detail-content"></div>
+    </dialog>
+    <dialog id="compare-dialog" class="compare-dialog" aria-label="Comparação de Pokémon">
+      <div id="compare-content"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
